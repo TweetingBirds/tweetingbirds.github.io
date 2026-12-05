@@ -475,6 +475,7 @@ a {
 .holiday-stpatricks .acc-leprechaun,
 .holiday-easter .acc-bunny,
 .holiday-valentines .acc-blush,
+.holiday-lunarnewyear .acc-hongbao,
 .has-twig .acc-twig,
 .season-summer .walker .acc-icecream {
     display: inline;
@@ -492,6 +493,11 @@ a {
 .has-holiday-hat .acc-beanie,
 .has-holiday-hat .acc-umbrella,
 .has-holiday-hat .acc-shades-up {
+    display: none;
+}
+
+/* A bird busy with a twig doesn't also juggle a red envelope. */
+.has-twig .acc-hongbao {
     display: none;
 }
 
@@ -577,6 +583,20 @@ a {
     height: 12px;
     background: var(--c, #ffc93c);
     animation: fall-spin var(--d, 6s) linear infinite;
+}
+
+/* Lunar New Year: plum blossom petals drift down. */
+.fx.blossom {
+    width: 13px;
+    height: 13px;
+    border-radius: 0 60% 0 60%;
+    background: var(--c, #ffb3c7);
+    border: 1.5px solid rgba(35, 48, 74, 0.45);
+    animation: fall-sway var(--d, 10s) linear infinite;
+}
+
+.fx.envelope {
+    font-size: 20px;
 }
 
 /* One-off bursts (a hard pluck): they play once and are removed by site.js. */
@@ -767,6 +787,65 @@ a {
 @keyframes glow {
     0%, 100% { filter: brightness(1); }
     50% { filter: brightness(0.6); }
+}
+
+/* Lunar New Year: red lanterns hang from the wire (placed by site.js with
+   `translate`, so the sway below rotates about the top of each string). */
+.lantern {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 24px;
+    margin-left: -14px;
+    margin-top: 12px;
+    border-radius: 45%;
+    border: 2.5px solid var(--outline);
+    background:
+        linear-gradient(90deg, transparent 30%, rgba(120, 10, 20, 0.35) 31% 34%, transparent 35% 65%, rgba(120, 10, 20, 0.35) 66% 69%, transparent 70%),
+        radial-gradient(circle at 45% 40%, #ff6b5e, #d4302f 70%);
+    box-shadow: inset 0 4px 0 -1px #ffc93c, inset 0 -4px 0 -1px #ffc93c;
+    transform-origin: 50% -12px;
+    animation: lantern-sway 3.4s ease-in-out infinite;
+    will-change: translate;
+}
+
+.lantern::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    width: 2.5px;
+    height: 12px;
+    margin-left: -1.25px;
+    background: var(--outline);
+}
+
+.lantern::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 4px;
+    height: 12px;
+    margin-left: -2px;
+    margin-top: 2px;
+    border-radius: 0 0 2px 2px;
+    background: #ffc93c;
+    box-shadow: 0 0 0 1.5px var(--outline);
+}
+
+.night .lantern {
+    box-shadow: inset 0 4px 0 -1px #ffc93c, inset 0 -4px 0 -1px #ffc93c, 0 0 18px 4px rgba(255, 110, 80, 0.55);
+}
+
+@keyframes lantern-sway {
+    0%, 100% { rotate: -5deg; }
+    50% { rotate: 5deg; }
+}
+
+.hill-decor.zodiac {
+    font-size: 34px;
 }
 
 /* Halloween night: a bat flaps across the sky. */
@@ -1285,6 +1364,39 @@ section h2 {
 @keyframes peck {
     0%, 60%, 100% { transform: rotate(0); }
     75% { transform: rotate(28deg) translateY(4px); }
+}
+
+/* An egg on the path (the walker hops over it). It links to birdwatch.html,
+   where every season and holiday can be previewed. */
+.egg-link {
+    position: absolute;
+    left: 70%;
+    bottom: 49px;
+    width: 24px;
+    height: 31px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    border: 2.5px solid var(--outline);
+    background: repeating-linear-gradient(0deg, #ffe08a 0 7px, #fff 7px 10px, #8fd3ff 10px 16px, #fff 16px 19px);
+    transform-origin: 50% 100%;
+    animation: egg-wobble 7s ease-in-out infinite;
+    cursor: pointer;
+}
+
+.egg-link:hover,
+.egg-link:focus-visible {
+    animation: egg-wobble 0.5s ease-in-out infinite;
+}
+
+.egg-link:focus-visible {
+    outline: 3px solid var(--surface);
+    outline-offset: 3px;
+}
+
+@keyframes egg-wobble {
+    0%, 88%, 100% { transform: rotate(0); }
+    91% { transform: rotate(-10deg); }
+    94% { transform: rotate(8deg); }
+    97% { transform: rotate(-4deg); }
 }
 
 /* Footer */

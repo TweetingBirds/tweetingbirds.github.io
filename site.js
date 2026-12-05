@@ -9,6 +9,9 @@ function main() {
     var year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
 
+    var forcedNight = new URLSearchParams(location.search).get('night');
+    if (forcedNight === '1' || forcedNight === '0') root.setAttribute('data-theme', forcedNight === '1' ? 'dark' : 'light');
+
     function updateNight() {
         var theme = root.getAttribute('data-theme');
         root.classList.toggle('night', theme ? theme === 'dark' : prefersDark.matches);
@@ -57,14 +60,17 @@ function main() {
    The season comes from the month; holidays from the date. To preview any of
    them, add to the URL:
      ?season=spring | summer | fall | winter | none
-     ?holiday=newyear | valentines | stpatricks | easter | july4 | halloween |
-              thanksgiving | december | christmas | none   (comma-separate several)
+     ?holiday=newyear | lunarnewyear | valentines | stpatricks | easter | july4 |
+              halloween | thanksgiving | december | christmas | none
+              (comma-separate several)
      ?date=2026-10-31   (pretend it's that day)
      ?rainbow=1         (force the spring rainbow)
+     ?night=1 | 0       (force night or day, without saving it)
+   /birdwatch.html links to every combination.
    --------------------------------------------------------------------------- */
 
 var SEASONS = ['spring', 'summer', 'fall', 'winter'];
-var HOLIDAYS = ['newyear', 'valentines', 'stpatricks', 'easter', 'july4', 'halloween', 'thanksgiving', 'december', 'christmas'];
+var HOLIDAYS = ['newyear', 'lunarnewyear', 'valentines', 'stpatricks', 'easter', 'july4', 'halloween', 'thanksgiving', 'december', 'christmas'];
 var HAT_HOLIDAYS = ['newyear', 'stpatricks', 'easter', 'thanksgiving', 'christmas'];
 
 function pickOccasion() {
@@ -88,6 +94,7 @@ function pickOccasion() {
     return {
         season: season,
         holidays: holidays,
+        zodiac: ZODIAC[today.getFullYear() % 12],
         rainbow: season === 'spring' && (params.get('rainbow') === '1' || Math.random() < 0.3)
     };
 }
@@ -110,6 +117,8 @@ function holidaysFor(date) {
         return days >= -before && days <= after;
     }
     if ((m === 11 && d === 31) || (m === 0 && d <= 2)) list.push('newyear');
+    var lunar = lunarNewYear(y);
+    if (lunar && near(lunar, 2, 14)) list.push('lunarnewyear');
     if (m === 1 && d >= 12 && d <= 14) list.push('valentines');
     if (m === 2 && d >= 15 && d <= 17) list.push('stpatricks');
     if (near(easterSunday(y), 3, 1)) list.push('easter');
@@ -132,6 +141,27 @@ function easterSunday(y) {
     var day = ((h + l - 7 * n + 114) % 31) + 1;
     return new Date(y, month - 1, day);
 }
+
+// Lunar New Year's Day. It follows the Chinese lunisolar calendar, so there's
+// no tidy formula; these are the published dates. The celebration runs from two
+// days before through the Lantern Festival, two weeks later. Add years as needed.
+var LUNAR_NEW_YEAR = {
+    2026: [1, 17], 2027: [1, 6], 2028: [0, 26], 2029: [1, 13], 2030: [1, 3],
+    2031: [0, 23], 2032: [1, 11], 2033: [0, 31], 2034: [1, 19], 2035: [1, 8]
+};
+
+function lunarNewYear(y) {
+    var md = LUNAR_NEW_YEAR[y];
+    return md ? new Date(y, md[0], md[1]) : null;
+}
+
+// The zodiac animal for the lunar year that starts in a given Gregorian year (2027: Goat).
+var ZODIAC = [
+    { name: 'Monkey', emoji: '🐒' }, { name: 'Rooster', emoji: '🐓' }, { name: 'Dog', emoji: '🐕' },
+    { name: 'Pig', emoji: '🐖' }, { name: 'Rat', emoji: '🐀' }, { name: 'Ox', emoji: '🐂' },
+    { name: 'Tiger', emoji: '🐅' }, { name: 'Rabbit', emoji: '🐇' }, { name: 'Dragon', emoji: '🐉' },
+    { name: 'Snake', emoji: '🐍' }, { name: 'Horse', emoji: '🐎' }, { name: 'Goat', emoji: '🐐' }
+];
 
 // US Thanksgiving: the fourth Thursday of November.
 function thanksgiving(y) {
@@ -156,6 +186,8 @@ function between(min, max) {
 
 var LEAF_COLORS = ['#e8832f', '#d9542b', '#f2b134', '#b5562f', '#c9a227'];
 var PARTY_COLORS = ['#ff7a6b', '#ffc93c', '#5bb8f5', '#4cc38a', '#8f6cf0', '#ff9cc0'];
+var LUNAR_COLORS = ['#e5484d', '#ffc93c', '#ff7a6b', '#d4302f'];
+var BLOSSOM_COLORS = ['#ffb3c7', '#ff9cc0', '#ffd6e2', '#fff'];
 var EGG_COLORS = ['#ff9cc0', '#8fd3ff', '#b9f0a9', '#ffe08a', '#d3b8ff'];
 
 // Weather, sky and hill decorations for the hero. Returns helpers that the
@@ -226,6 +258,13 @@ function setUpScenery(occasion) {
     if (occasion.season === 'winter') particles('snow', 36, [7, 13]);
 
     if (has('newyear')) particles('confetti', 26, [5, 9], PARTY_COLORS);
+    if (has('lunarnewyear')) {
+        particles('blossom', 18, [8, 13], BLOSSOM_COLORS);
+        // The year's animal grazes on the hill, with a couple of mandarins for luck.
+        onHill('zodiac', 0.8, {}, occasion.zodiac.emoji);
+        onHill('', 0.18, {}, '🍊');
+        onHill('', 0.24, {}, '🍊');
+    }
     if (has('valentines')) particles('heart', 12, [6, 10], null, '♥');
     if (has('stpatricks')) [0.16, 0.34, 0.52, 0.7, 0.86].forEach(function (f) { onHill('', f, {}, '☘️'); });
     if (has('easter')) [0.14, 0.27, 0.41, 0.6, 0.73, 0.85].forEach(function (f) { onHill('egg', f, { '--c': pick(EGG_COLORS) }); });
@@ -283,6 +322,10 @@ function setUpScenery(occasion) {
         if (occasion.season === 'spring') burst('rain', Math.round(4 + strength * 6), sceneX, sceneY, { spread: 80, rise: [30, 120] });
         if (occasion.season === 'summer' && strength > 0.55) beachBall();
         if (has('newyear')) burst('confetti', Math.round(10 + strength * 14), sceneX, sceneY, { colors: PARTY_COLORS, spread: 180, rise: [-160, 120] });
+        if (has('lunarnewyear')) {
+            burst('confetti', Math.round(10 + strength * 14), sceneX, sceneY, { colors: LUNAR_COLORS, spread: 180, rise: [-160, 120] });
+            if (strength > 0.55) burst('envelope', 3, sceneX, sceneY, { spread: 120, rise: [-200, -60], text: '🧧' });
+        }
         if (has('valentines')) burst('heart', Math.round(3 + strength * 5), sceneX, sceneY, { spread: 90, rise: [-200, -80], text: '♥', textColor: ['#ff5d8f', '#ff7a6b'] });
     }
 
@@ -315,6 +358,9 @@ var LINES = {
     fall: ['Leaf me alone, I\'m coding 🍂', 'Sweater weather 🧶', 'Falling for Rails 🍁', 'Pumpkin spice and Swift ☕'],
     winter: ['Brrr… ❄️', 'Cozy coding weather ☕', 'Snow day? Ship day.', 'Wrapped up warm 🧣'],
     newyear: ['Happy New Year! 🎉', 'New year, new apps', 'Resolution: ship more 🚀'],
+    lunarnewyear: ['Happy Lunar New Year! 🧧', 'Xīn nián kuài lè! 🏮', 'Chúc mừng năm mới!', '새해 복 많이 받으세요!',
+        'A red envelope for you 🧧', 'Lucky launch ahead 🍊', 'Firecrackers scare off bugs 🧨'],
+    lunarnewyearNight: ['Staying up to see the new year in 🏮', 'Too many firecrackers to sleep 🧨'],
     valentines: ['Be my Valentine? 💌', 'We ❤️ our users', 'Love at first launch 💘'],
     stpatricks: ['Feeling lucky! 🍀', 'Top o\' the mornin\'!', 'Found a pot of gold… I mean bugs'],
     easter: ['Happy Easter! 🐣', 'Found an egg! 🥚', 'Hop to it! 🐰'],
@@ -357,9 +403,13 @@ function setUpWire(occasion, scenery) {
     function weigh(list, times) { for (var i = 0; i < times; i++) dayLines = dayLines.concat(list); }
     if (occasion.season) weigh(LINES[occasion.season], 2);
     occasion.holidays.forEach(function (h) { weigh(LINES[h], 3); });
+    if (occasion.holidays.indexOf('lunarnewyear') >= 0) {
+        weigh(['Year of the ' + occasion.zodiac.name + '! ' + occasion.zodiac.emoji], 4);
+    }
     if (occasion.rainbow) weigh(LINES.rainbow, 2);
     var nightLines = LINES.night.slice();
     if (occasion.holidays.indexOf('halloween') >= 0) nightLines = nightLines.concat(LINES.halloweenNight, LINES.halloweenNight);
+    if (occasion.holidays.indexOf('lunarnewyear') >= 0) nightLines = nightLines.concat(LINES.lunarnewyearNight, LINES.lunarnewyearNight);
 
     var birds = Array.prototype.map.call(scene.querySelectorAll('.perch'), function (el) {
         var bubble = el.querySelector('.tweet');
@@ -396,6 +446,18 @@ function setUpWire(occasion, scenery) {
         }
     }
 
+    // Lunar New Year: red lanterns hang from the wire and swing with it.
+    var lanterns = [];
+    if (occasion.holidays.indexOf('lunarnewyear') >= 0) {
+        [0.1, 0.27, 0.5, 0.73, 0.9].forEach(function (t, i) {
+            var lantern = document.createElement('span');
+            lantern.className = 'lantern';
+            lantern.style.animationDelay = (-i * 0.7).toFixed(2) + 's';
+            scene.appendChild(lantern);
+            lanterns.push({ el: lantern, t: t });
+        });
+    }
+
     function isNight() {
         return root.classList.contains('night');
     }
@@ -427,6 +489,17 @@ function setUpWire(occasion, scenery) {
             bird.el.style.top = (wireYAt(t, false) - size * FEET).toFixed(1) + 'px';
         });
         drawBulbs();
+        drawLanterns();
+    }
+
+    function drawLanterns() {
+        var width = scene.clientWidth;
+        lanterns.forEach(function (l) {
+            var x = (-10 + 1020 * l.t) / 1000 * width;
+            var y = wireYAt(l.t, true);
+            // translate (not transform) so the CSS sway rotation stays about the string's top.
+            l.el.style.translate = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
+        });
     }
 
     function drawBulbs() {
@@ -466,6 +539,7 @@ function setUpWire(occasion, scenery) {
         });
         path.setAttribute('d', 'M-10 120 C 330 ' + (REST + wire[0].offset).toFixed(2) + ' 670 ' + (REST + wire[1].offset).toFixed(2) + ' 1010 120');
         drawBulbs();
+        drawLanterns();
 
         var shaking = wireMoving();
         if (shaking) calmSince = now;
@@ -672,12 +746,14 @@ function setUpWire(occasion, scenery) {
 // The bird in the contact section walks back and forth along the path,
 // turning around at each edge. When the cursor or a tap comes close it hops
 // away, and if it's backed into an edge it jumps over to the other side.
+// It also hops over the egg on the path (the link to birdwatch.html).
 function setUpWalker() {
     var section = document.querySelector('.contact');
     var walker = section && section.querySelector('.walker');
     if (!walker) return;
 
     var face = walker.querySelector('.walker-face');
+    var egg = section.querySelector('.egg-link');
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     var BIRD = 64;          // matches .walker width
@@ -717,11 +793,29 @@ function setUpWalker() {
         setState('hopping');
     }
 
+    // The egg's span along the path, with a little clearance on each side.
+    function eggSpan() {
+        if (!egg) return null;
+        return { left: egg.offsetLeft - 8, right: egg.offsetLeft + egg.offsetWidth + 8 };
+    }
+
+    // Walking into the egg: hop clean over it to the other side.
+    function hopOverEgg() {
+        var span = eggSpan();
+        if (!span || hop || x + BIRD <= span.left || x >= span.right) return;
+        var center = x + BIRD / 2;
+        var eggCenter = (span.left + span.right) / 2;
+        if (dir * (eggCenter - center) <= 0) return; // already past it
+        var landing = dir > 0 ? span.right : span.left - BIRD;
+        startHop(dir, Math.abs(landing - x), 48, 0.5);
+    }
+
     function step(now) {
         var dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0;
         lastTime = now;
         var lift = 0;
         var right = maxX();
+        if (!hop && now >= restUntil) hopOverEgg();
 
         if (hop) {
             hop.t += dt;
@@ -789,6 +883,8 @@ function setUpWalker() {
     });
 
     x = EDGE + Math.random() * (maxX() - EDGE);
+    var span = eggSpan();
+    if (span && x + BIRD > span.left && x < span.right) x = Math.max(EDGE, span.left - BIRD);
     dir = Math.random() < 0.5 ? -1 : 1;
     draw(0);
 
