@@ -116,7 +116,7 @@
                 ['none', 'Just the season'], ['newyear', '🎉 New Year'], ['lunarnewyear', '🏮 Lunar New Year'],
                 ['valentines', '💌 Valentine\'s Day'], ['stpatricks', '🍀 St. Patrick\'s Day'], ['easter', '🐣 Easter'],
                 ['july4', '🎆 Fourth of July'], ['halloween', '🎃 Halloween'], ['thanksgiving', '🦃 Thanksgiving'],
-                ['december', '✨ December'], ['christmas', '🎄 Christmas']
+                ['december', '✨ December'], ['christmas', '🎄 Christmas'], ['birthday', '🎂 Birthday']
             ];
 
             function link(params, text, label) {
@@ -173,11 +173,12 @@
             [
                 ['2027-01-01', '🎉 New Year\'s Day'], ['2027-02-06', '🏮 Lunar New Year, Year of the Goat'],
                 ['2027-02-14', '💌 Valentine\'s Day (with Lunar New Year)'], ['2027-03-17', '🍀 St. Patrick\'s Day'],
-                ['2027-03-28', '🐣 Easter'], ['2027-07-04', '🎆 Fourth of July'], ['2026-10-31', '🎃 Halloween'],
+                ['2027-03-28', '🐣 Easter'], ['2027-04-01', '🎂 Our birthday'], ['2027-07-04', '🎆 Fourth of July'], ['2026-10-31', '🎃 Halloween'],
                 ['2026-11-26', '🦃 Thanksgiving'], ['2026-12-10', '✨ December'], ['2026-12-25', '🎄 Christmas']
             ].forEach(function (d) { datePill(d[0], d[1]); });
 
             listItem('extras', 'season=spring&holiday=none&rainbow=1&night=0', '🌈 Spring rainbow');
+            listItem('extras', 'monday=1&night=0', '😒 Grumpy Monday bird');
             listItem('extras', 'season=none&holiday=none&night=0', '🐦 Plain birds, day');
             listItem('extras', 'season=none&holiday=none&night=1', '😴 Plain birds, night');
             listItem('extras', '', '📅 Today, for real');

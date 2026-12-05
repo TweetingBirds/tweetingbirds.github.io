@@ -61,17 +61,21 @@ function main() {
    them, add to the URL:
      ?season=spring | summer | fall | winter | none
      ?holiday=newyear | lunarnewyear | valentines | stpatricks | easter | july4 |
-              halloween | thanksgiving | december | christmas | none
+              halloween | thanksgiving | december | christmas | birthday | none
               (comma-separate several)
      ?date=2026-10-31   (pretend it's that day)
      ?rainbow=1         (force the spring rainbow)
      ?night=1 | 0       (force night or day, without saving it)
+     ?monday=1 | 0      (force or skip the grumpy Monday bird)
    /birdwatch.html links to every combination.
    --------------------------------------------------------------------------- */
 
 var SEASONS = ['spring', 'summer', 'fall', 'winter'];
-var HOLIDAYS = ['newyear', 'lunarnewyear', 'valentines', 'stpatricks', 'easter', 'july4', 'halloween', 'thanksgiving', 'december', 'christmas'];
-var HAT_HOLIDAYS = ['newyear', 'stpatricks', 'easter', 'thanksgiving', 'christmas'];
+var HOLIDAYS = ['newyear', 'lunarnewyear', 'valentines', 'stpatricks', 'easter', 'july4', 'halloween', 'thanksgiving', 'december', 'christmas', 'birthday'];
+var HAT_HOLIDAYS = ['newyear', 'stpatricks', 'easter', 'thanksgiving', 'christmas', 'birthday'];
+
+// Birthdays the birds celebrate, as [month (1-12), day]. April 1 is Tweeting Birds' own.
+var BIRTHDAYS = [[4, 1]];
 
 function pickOccasion() {
     var params = new URLSearchParams(location.search);
@@ -95,6 +99,7 @@ function pickOccasion() {
         season: season,
         holidays: holidays,
         zodiac: ZODIAC[today.getFullYear() % 12],
+        monday: params.has('monday') ? params.get('monday') === '1' : today.getDay() === 1,
         rainbow: season === 'spring' && (params.get('rainbow') === '1' || Math.random() < 0.3)
     };
 }
@@ -127,6 +132,7 @@ function holidaysFor(date) {
     if (near(thanksgiving(y), 3, 3)) list.push('thanksgiving');
     if (m === 11 && d <= 30) list.push('december');
     if (m === 11 && d >= 18 && d <= 26) list.push('christmas');
+    if (BIRTHDAYS.some(function (b) { return b[0] === m + 1 && b[1] === d; })) list.push('birthday');
     return list;
 }
 
@@ -265,6 +271,12 @@ function setUpScenery(occasion) {
         onHill('', 0.18, {}, '🍊');
         onHill('', 0.24, {}, '🍊');
     }
+    if (has('birthday')) {
+        particles('confetti', 16, [6, 10], PARTY_COLORS);
+        particles('balloon', 7, [11, 16], PARTY_COLORS);
+        onHill('cake', 0.8);
+        onHill('', 0.2, {}, '🎁');
+    }
     if (has('valentines')) particles('heart', 12, [6, 10], null, '♥');
     if (has('stpatricks')) [0.16, 0.34, 0.52, 0.7, 0.86].forEach(function (f) { onHill('', f, {}, '☘️'); });
     if (has('easter')) [0.14, 0.27, 0.41, 0.6, 0.73, 0.85].forEach(function (f) { onHill('egg', f, { '--c': pick(EGG_COLORS) }); });
@@ -326,6 +338,7 @@ function setUpScenery(occasion) {
             burst('confetti', Math.round(10 + strength * 14), sceneX, sceneY, { colors: LUNAR_COLORS, spread: 180, rise: [-160, 120] });
             if (strength > 0.55) burst('envelope', 3, sceneX, sceneY, { spread: 120, rise: [-200, -60], text: '🧧' });
         }
+        if (has('birthday')) burst('confetti', Math.round(10 + strength * 14), sceneX, sceneY, { colors: PARTY_COLORS, spread: 180, rise: [-160, 120] });
         if (has('valentines')) burst('heart', Math.round(3 + strength * 5), sceneX, sceneY, { spread: 90, rise: [-200, -80], text: '♥', textColor: ['#ff5d8f', '#ff7a6b'] });
     }
 
@@ -370,7 +383,9 @@ var LINES = {
     thanksgiving: ['Happy Thanksgiving! 🦃', 'Thankful for you 🧡', 'Gobble gobble? 🦃'],
     december: ['Happy holidays! ✨', 'Deck the wires 🎄'],
     christmas: ['Merry Christmas! 🎄', 'Ho ho ho! 🎅', 'Making a list, checking it twice ✅'],
-    rainbow: ['Look, a rainbow! 🌈']
+    birthday: ['Happy birthday, Tweeting Birds! 🎂', 'No joke, it\'s our birthday! 🎂', 'Make a wish! 🕯️', 'Cake for everyone 🍰', 'Another trip around the sun ☀️', 'Party on the wire 🎈'],
+    rainbow: ['Look, a rainbow! 🌈'],
+    monday: ['Ugh. Monday. 😒', 'Is it Friday yet?', 'I miss the weekend 😩', 'Not before my coffee ☕', 'Five more days… 🙄', 'Who invented Mondays?']
 };
 
 function setUpWire(occasion, scenery) {
@@ -638,8 +653,12 @@ function setUpWire(occasion, scenery) {
         start();
     }
 
+    // Mondays: the fourth bird is grumpy the weekend is over, and says so.
+    var grumpy = occasion.monday ? birds[3] : null;
+    if (grumpy) grumpy.el.classList.add('grumpy');
+
     function chirp(bird) {
-        var lines = isNight() ? nightLines : dayLines;
+        var lines = isNight() ? nightLines : bird === grumpy ? LINES.monday : dayLines;
         var line;
         do { line = pick(lines); } while (line === bird.lastLine && lines.length > 1);
         bird.lastLine = line;

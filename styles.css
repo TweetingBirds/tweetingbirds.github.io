@@ -471,6 +471,7 @@ a {
 .season-winter .acc-scarf,
 .holiday-christmas .acc-santa,
 .holiday-newyear .acc-party,
+.holiday-birthday .acc-party,
 .holiday-thanksgiving .acc-pilgrim,
 .holiday-stpatricks .acc-leprechaun,
 .holiday-easter .acc-bunny,
@@ -494,6 +495,19 @@ a {
 .has-holiday-hat .acc-umbrella,
 .has-holiday-hat .acc-shades-up {
     display: none;
+}
+
+/* Mondays: one grumpy bird, with a heavy eyelid and its own little rain cloud. */
+.perch.grumpy .acc-grumpy {
+    display: inline;
+}
+
+.night .perch.grumpy:not(.awake) .acc-grumpy {
+    display: none;
+}
+
+.perch.grumpy .tweet {
+    margin-bottom: 38px;
 }
 
 /* A bird busy with a twig doesn't also juggle a red envelope. */
@@ -593,6 +607,68 @@ a {
     background: var(--c, #ffb3c7);
     border: 1.5px solid rgba(35, 48, 74, 0.45);
     animation: fall-sway var(--d, 10s) linear infinite;
+}
+
+.fx.balloon {
+    top: auto;
+    bottom: -80px;
+    width: 26px;
+    height: 32px;
+    border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55) 0 12%, transparent 13%), var(--c, #ff7a6b);
+    border: 2px solid var(--outline);
+    animation: rise var(--d, 13s) linear infinite;
+}
+
+.fx.balloon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1.5px;
+    height: 34px;
+    background: var(--outline);
+}
+
+/* Birthday: a cake with a lit candle on the hill. */
+.cake {
+    width: 40px;
+    height: 26px;
+    border: 2.5px solid var(--outline);
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(#fff 0 30%, #ff9cc0 30% 55%, #ffe08a 55%);
+}
+
+.cake::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 6px;
+    height: 13px;
+    margin-left: -3px;
+    background: repeating-linear-gradient(45deg, #5bb8f5 0 3px, #fff 3px 6px);
+    border: 1.5px solid var(--outline);
+    border-bottom: 0;
+}
+
+.cake::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 13px);
+    width: 8px;
+    height: 11px;
+    margin-left: -4px;
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: #ffc93c;
+    box-shadow: 0 0 8px 2px rgba(255, 180, 60, 0.7);
+    animation: flicker 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+    from { transform: scale(1) rotate(-4deg); }
+    to { transform: scale(0.85, 1.1) rotate(4deg); }
 }
 
 .fx.envelope {
