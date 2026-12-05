@@ -400,6 +400,7 @@ a {
 }
 
 .perch .eyes-shut,
+.walker .eyes-shut,
 .acc {
     display: none;
 }
@@ -1417,6 +1418,7 @@ section h2 {
 .walker-face svg {
     display: block;
     width: 100%;
+    overflow: visible;
     transform-origin: 50% 100%;
 }
 
