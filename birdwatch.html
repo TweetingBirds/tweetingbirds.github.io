@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A secret page: see the Tweeting Birds in every season and holiday.">
+    <meta name="robots" content="noindex">
+    <title>Birdwatching - Tweeting Birds</title>
+    <script>
+        // Apply a saved theme before first paint, so the page doesn't flash.
+        (function () {
+            var saved = localStorage.getItem('theme');
+            if (saved) document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#fff8ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#182035" media="(prefers-color-scheme: dark)">
+    <style>
+        .birdwatch { max-width: 1100px; }
+        .birdwatch .intro { color: var(--text-soft); margin-bottom: 2rem; font-size: 1.1rem; }
+        .birdwatch h2 { margin-top: 2.5rem; }
+        .watch-grid { border-collapse: separate; border-spacing: 6px; margin: 0 -6px; }
+        .watch-grid th { font-family: var(--display); font-weight: 600; text-align: left; padding: 4px 6px; white-space: nowrap; }
+        .watch-grid thead th { text-align: center; }
+        .watch-grid td { background: var(--surface); border: 2.5px solid var(--outline); border-radius: 14px; padding: 3px; text-align: center; white-space: nowrap; }
+        .watch-grid a, .watch-list a { display: inline-block; text-decoration: none; font-weight: 700; color: var(--text); padding: 4px 8px; border-radius: 999px; }
+        .watch-grid a { font-size: 0.92rem; }
+        .watch-grid a:hover, .watch-list a:hover { background: var(--hover-tint); }
+        .birdwatch .watch-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; }
+        .watch-list .what { font-family: var(--display); font-weight: 600; padding: 4px 4px 4px 14px; }
+        .birdwatch .watch-list li { margin: 0; line-height: 1.5; display: flex; align-items: center; padding-right: 4px; background: var(--surface); border: 2.5px solid var(--outline); border-radius: 999px; box-shadow: 0 3px 0 var(--outline); }
+        .grid-scroll { overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <!-- A round little songbird, facing right. Its color comes from currentColor. -->
+            <symbol id="bird" viewBox="0 0 100 100">
+                <path d="M30 84 L22 96 M44 86 L40 98" stroke="#23304a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M14 58 L2 50 L8 66 Z" fill="currentColor" stroke="#23304a" stroke-width="4" stroke-linejoin="round"/>
+                <ellipse cx="44" cy="58" rx="32" ry="28" fill="currentColor" stroke="#23304a" stroke-width="4"/>
+                <circle cx="68" cy="36" r="20" fill="currentColor" stroke="#23304a" stroke-width="4"/>
+                <path d="M86 34 L99 39 L86 44 Z" fill="#ffc93c" stroke="#23304a" stroke-width="3.5" stroke-linejoin="round"/>
+                <circle cx="73" cy="33" r="4.5" fill="#23304a"/>
+                <circle cx="74.5" cy="31.5" r="1.5" fill="#fff"/>
+                <ellipse cx="38" cy="58" rx="17" ry="12" fill="#fff" opacity=".35"/>
+                <circle cx="64" cy="44" r="4" fill="#ff7a6b" opacity=".6"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a class="nav-brand" href="index.html">
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#bird"/></svg>
+                    Tweeting Birds
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="index.html#services">Services</a></li>
+                    <li><a href="index.html#tech-stack">Technologies</a></li>
+                    <li><a href="index.html#portfolio">Our Work</a></li>
+                    <li><a href="index.html#contact">Contact</a></li>
+                </ul>
+                <div class="nav-right">
+                    <button class="theme-toggle" aria-label="Toggle dark mode">
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="legal-content birdwatch">
+            <a href="index.html" class="back-link">Back to Home</a>
+            <h1>🥚 You found the egg!</h1>
+            <p class="intro">The birds on the wire dress up for every season and holiday. Here's every combination, by day and by night. Each link opens the home page dressed for it, without changing your saved theme.</p>
+
+            <h2>Every holiday in every season</h2>
+            <div class="grid-scroll">
+                <table class="watch-grid" id="grid"></table>
+            </div>
+
+            <h2>On the real day</h2>
+            <p class="intro">These pretend it's a particular date, so the holidays line up with their season the way visitors will see them.</p>
+            <ul class="watch-list" id="dates"></ul>
+
+            <h2>Extras</h2>
+            <ul class="watch-list" id="extras"></ul>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            var seasons = [['spring', '🌷 Spring'], ['summer', '☀️ Summer'], ['fall', '🍂 Fall'], ['winter', '❄️ Winter'], ['none', 'No season']];
+            var holidays = [
+                ['none', 'Just the season'], ['newyear', '🎉 New Year'], ['lunarnewyear', '🏮 Lunar New Year'],
+                ['valentines', '💌 Valentine\'s Day'], ['stpatricks', '🍀 St. Patrick\'s Day'], ['easter', '🐣 Easter'],
+                ['july4', '🎆 Fourth of July'], ['halloween', '🎃 Halloween'], ['thanksgiving', '🦃 Thanksgiving'],
+                ['december', '✨ December'], ['christmas', '🎄 Christmas'], ['birthday', '🎂 Birthday']
+            ];
+
+            function link(params, text, label) {
+                var a = document.createElement('a');
+                a.href = 'index.html?' + params;
+                a.textContent = text;
+                if (label) a.setAttribute('aria-label', label);
+                return a;
+            }
+
+            var grid = document.getElementById('grid');
+            var row = grid.createTHead().insertRow();
+            row.appendChild(document.createElement('th'));
+            seasons.forEach(function (s) {
+                var th = document.createElement('th');
+                th.scope = 'col';
+                th.textContent = s[1];
+                row.appendChild(th);
+            });
+            var body = grid.createTBody();
+            holidays.forEach(function (h) {
+                var tr = body.insertRow();
+                var th = document.createElement('th');
+                th.scope = 'row';
+                th.textContent = h[1];
+                tr.appendChild(th);
+                seasons.forEach(function (s) {
+                    var td = tr.insertCell();
+                    var base = 'season=' + s[0] + '&holiday=' + h[0];
+                    var name = h[1] + ', ' + s[1];
+                    td.appendChild(link(base + '&night=0', '☀️ Day', name + ', day'));
+                    td.appendChild(link(base + '&night=1', '🌙 Night', name + ', night'));
+                });
+            });
+
+            function listItem(list, params, text) {
+                var li = document.createElement('li');
+                li.appendChild(link(params, text));
+                document.getElementById(list).appendChild(li);
+            }
+
+            // One pill per date: its name, then a day link and a night link.
+            function datePill(date, text) {
+                var li = document.createElement('li');
+                var what = document.createElement('span');
+                what.className = 'what';
+                what.textContent = text;
+                li.appendChild(what);
+                li.appendChild(link('date=' + date + '&night=0', '☀️', text + ', day'));
+                li.appendChild(link('date=' + date + '&night=1', '🌙', text + ', night'));
+                document.getElementById('dates').appendChild(li);
+            }
+
+            [
+                ['2027-01-01', '🎉 New Year\'s Day'], ['2027-02-06', '🏮 Lunar New Year, Year of the Goat'],
+                ['2027-02-14', '💌 Valentine\'s Day (with Lunar New Year)'], ['2027-03-17', '🍀 St. Patrick\'s Day'],
+                ['2027-03-28', '🐣 Easter'], ['2027-04-01', '🎂 Our birthday'], ['2027-07-04', '🎆 Fourth of July'], ['2026-10-31', '🎃 Halloween'],
+                ['2026-11-26', '🦃 Thanksgiving'], ['2026-12-10', '✨ December'], ['2026-12-25', '🎄 Christmas']
+            ].forEach(function (d) { datePill(d[0], d[1]); });
+
+            listItem('extras', 'season=spring&holiday=none&rainbow=1&night=0', '🌈 Spring rainbow');
+            listItem('extras', 'monday=1&night=0', '😒 Grumpy Monday bird');
+            listItem('extras', 'season=none&holiday=none&night=0', '🐦 Plain birds, day');
+            listItem('extras', 'season=none&holiday=none&night=1', '😴 Plain birds, night');
+            listItem('extras', '', '📅 Today, for real');
+        })();
+    </script>
+
+    <footer>
+        <div class="container">
+            <p>&copy; <span id="year"></span> Tweeting Birds. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="site.js"></script>
+</body>
+</html>
